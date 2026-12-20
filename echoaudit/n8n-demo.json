@@ -1,0 +1,99 @@
+{
+  "name": "EchoAudit · FAQ regression demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8ee2f490-a7f9-4f83-a000-111111111111",
+      "name": "Run demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{kb:\"A | 退款 到账 | 7 个工作日内到账。\\nB | 发票 | 订单页开票。\",next:\"A | 退款 到账 | 3 个工作日内到账。\",questions:\"退款到账\\n退款到账\\n发票\"}}];"
+      },
+      "id": "8ee2f490-a7f9-4f83-a000-222222222222",
+      "name": "Sample data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8846/api/replay",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "8ee2f490-a7f9-4f83-a000-333333333333",
+      "name": "Replay HTTP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const report = $input.first().json;\nreturn report.rows.filter(row=>row.review).map(row=>({json:{question:row.question,frequency:row.count,status:row.status,old:row.before?.answer??null,next:row.after?.answer??null}}));"
+      },
+      "id": "8ee2f490-a7f9-4f83-a000-444444444444",
+      "name": "Review queue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        690,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run demo": {
+      "main": [
+        [
+          {
+            "node": "Sample data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample data": {
+      "main": [
+        [
+          {
+            "node": "Replay HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replay HTTP": {
+      "main": [
+        [
+          {
+            "node": "Review queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

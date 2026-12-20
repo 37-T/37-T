@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EchoAudit · 知识库体检</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#b5f49d"/><path d="M8 18h4l3-9 5 18 3-9h5" stroke="#132d2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>EchoAudit</div>
+<div class="privacy" id="privacy">本地运行</div>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>知识库体检</h1><p>找出客户反复问的问题，检查改版后哪些答案会变。</p></div>
+<div class="actions"><select aria-label="示例场景" id="preset"></select><button id="load">载入示例</button></div></div>
+<div class="tabs"><button id="gap" aria-pressed="true">01　缺口雷达</button><button id="play" aria-pressed="false">02　版本回放</button></div>
+<div class="layout">
+<aside>
+<div class="row"><h2>输入数据</h2><button id="clear" class="link">清空</button></div>
+<div id="fields"></div>
+<button class="primary" id="run">分析问题 →</button>
+<small>仅在本机处理，不保存历史。请先移除个人信息。支持 UTF-8 纯文本，每栏最多 500 行。</small>
+</aside>
+<section>
+<div class="row"><h2 id="heading">分析结果</h2><div class="actions"><button id="md">导出报告</button><button id="fixture">导出测试集</button></div></div>
+<div role="status" id="status"></div>
+<div id="summary"></div><div class="filters" id="filters"></div>
+<div id="results"></div>
+</section></div>
+<footer>EchoAudit　/　BM25 关键词检索 · 相似问法归组 · 结果供人工复核，命中不代表答案正确。</footer>
+</main></body></html>
