@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>业务工具台 · Python</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:6vw 24px;background:#f4f6f8;color:#172f43;font:16px/1.7 system-ui}
+small{color:#087566;letter-spacing:2px;font-weight:bold}h1{margin:6px 0 22px}button{font:inherit;background:white;border:1px solid #cedbe0;color:inherit;padding:9px 16px;border-radius:8px;cursor:pointer;margin:4px 4px 4px 0}
+.active,#run{background:#096c60;color:white;border-color:#096c60}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:18px;margin-top:24px}
+section{padding:22px;background:white;border-radius:14px;border:1px solid #dce5e8;min-width:0}textarea,pre{width:100%;font:15px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{border:1px solid #cedbe0;border-radius:8px;padding:12px;min-height:200px;resize:vertical}pre{margin:12px 0}p{color:#506677}#result{background:#132e40;color:#dcf4ef}#result small{color:#77dfc2}
+</style>
+<small>PYTHON &nbsp; / &nbsp; OPERATIONS</small><h1>业务工具台</h1><nav></nav>
+<main><section><strong id="title"></strong><p id="hint"></p><textarea aria-label="输入数据"></textarea>
+<button id="run">运行分析 →</button><button id="reset">恢复示例</button></section>
+<section id="result"><small>分析结果</small><pre aria-live="polite"></pre></section></main>
+<p>演示数据均为虚构。默认本地运行，启用模型后问答内容会发送到配置的服务。请勿输入敏感信息。</p>
+<script>
+const tools=[
+['faq','知识库问答','试试「退款还没到账」或「怎么开发票」。查看来源编号或转人工提示。','退款还没到账怎么办？'],
+['feedback','反馈分流','每行一条。相同反馈合并计数，高优先级工单排在前面。','打开就闪退！\n物流什么时候更新\n打开就闪退\n登录后重复扣款\n建议增加深色模式'],
+['schedule','排期校验','粘贴 CSV，检查重复编号、空值、奖励金额和同渠道时间冲突。','id,channel,start,end,reward\nA01,app,2026-12-01 09:00,2026-12-01 12:00,10\nA02,app,2026-12-01 11:00,2026-12-01 14:00,0']
+];
+const $=s=>document.querySelector(s);
+let current,version=0;
+function select(i){
+ current=i;version++;
+ document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===j));
+ $('#title').textContent=tools[i][1];$('#hint').textContent=tools[i][2];
+ $('textarea').value=tools[i][3];$('pre').textContent='点击「运行分析」查看结果';
+}
+tools.forEach((t,i)=>{let b=document.createElement('button');b.textContent=t[1];b.onclick=()=>select(i);$('nav').append(b)});
+$('#reset').onclick=()=>select(current);
+$('#run').onclick=async()=>{
+ const ticket=++version;
+ $('pre').textContent='处理中…';
+ try{
+ const r=await fetch('/api/'+tools[current][0],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('textarea').value})});
+ const data=await r.json();
+ if(ticket===version)$('pre').textContent=data.error||JSON.stringify(data,null,2);
+ }catch{if(ticket===version)$('pre').textContent='连接失败，请检查本地服务'}
+};
+select(0);
+</script></html>
